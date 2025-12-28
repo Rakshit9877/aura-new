@@ -68,3 +68,6 @@ TESTING_INSTRUCTIONS.txt
 
 # Corrupted git backup
 .git_corrupted_backup/
+
+# Local Netlify folder
+.netlify

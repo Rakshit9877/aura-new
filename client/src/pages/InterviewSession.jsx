@@ -476,7 +476,7 @@ const InterviewSession = () => {
   }
 
   return (
-    <div className="min-h-screen bg-dark-950 flex flex-col">
+    <div className="h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 flex flex-col overflow-hidden">
       {/* Header */}
       <SessionHeader
         scenario={currentSession.scenario}
@@ -486,14 +486,14 @@ const InterviewSession = () => {
       />
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <main className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
         {/* Video/Audio Section */}
         {isLiveMode && (
-          <div className="lg:w-1/2 xl:w-3/5 bg-dark-900 flex flex-col">
-            <div className="flex-1 relative">
+          <div className="lg:w-1/2 xl:w-3/5 flex flex-col border-r border-slate-800/50">
+            <div className="flex-1 relative bg-gradient-to-br from-slate-900 to-slate-950">
               {videoModeEnabled ? (
                 /* Avatar Mode - 2D Cartoon Interviewer */
-                <div className="h-full relative">
+                <div className="h-full relative flex flex-col">
                   {/* Hidden video for video perception */}
                   <video
                     ref={hiddenVideoRef}
@@ -503,15 +503,17 @@ const InterviewSession = () => {
                     className="absolute opacity-0 pointer-events-none w-1 h-1"
                   />
                   
-                  <AvatarCanvas
-                    isAISpeaking={isAISpeaking}
-                    isUserRecording={isRecordingMessage}
-                    isThinking={isSending}
-                  />
+                  <div className="flex-1">
+                    <AvatarCanvas
+                      isAISpeaking={isAISpeaking}
+                      isUserRecording={isRecordingMessage}
+                      isThinking={isSending}
+                    />
+                  </div>
                   
                   {/* Camera Preview - Picture in Picture */}
                   {localStream && (
-                    <div className="absolute bottom-24 right-4 w-40 h-28 rounded-xl overflow-hidden border-2 border-dark-600 shadow-2xl bg-dark-900 z-20">
+                    <div className="absolute bottom-28 right-4 w-36 aspect-video rounded-xl overflow-hidden border border-slate-700/50 shadow-2xl bg-slate-900 z-20 ring-1 ring-white/10">
                       <video
                         autoPlay
                         muted
@@ -523,89 +525,89 @@ const InterviewSession = () => {
                         }}
                         className="w-full h-full object-cover mirror"
                       />
-                      <div className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-dark-900/80 text-[10px] text-dark-300">
+                      <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-[10px] text-white/80 font-medium">
                         You
                       </div>
                     </div>
                   )}
                   
-                  {/* Video Perception runs in background when enabled */}
+                  {/* Video Perception indicator */}
                   {isVideoAnalyzing && (
-                    <div className="absolute top-16 left-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent-900/80 border border-accent-700">
-                      <Eye className="w-4 h-4 text-accent-400" />
-                      <span className="text-accent-300 text-xs font-medium">
-                        Video Analysis ({liveVideoMetrics?.total_frames || 0} frames)
+                    <div className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 backdrop-blur-sm">
+                      <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-emerald-400 text-xs font-medium">
+                        Analyzing
                       </span>
                     </div>
                   )}
                   
                   {/* Bottom UI Overlay for Avatar Mode */}
-                  <div className="absolute bottom-8 left-0 right-0 flex flex-col items-center gap-4 z-10">
+                  <div className="absolute bottom-6 left-0 right-0 flex flex-col items-center gap-3 z-10 px-4">
                     {isRecordingMessage ? (
                       <button
                         onClick={stopMessageRecording}
-                        className="flex items-center justify-center gap-2 px-6 py-3 bg-red-500/20 hover:bg-red-500/30 backdrop-blur-sm rounded-full border border-red-500/30 transition-all cursor-pointer"
+                        className="flex items-center justify-center gap-3 px-8 py-3.5 bg-red-500/20 hover:bg-red-500/30 backdrop-blur-md rounded-full border border-red-500/40 transition-all shadow-lg shadow-red-500/10"
                       >
                         <div className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />
-                        <span className="text-red-400 text-sm font-medium">Recording... Tap to stop</span>
+                        <span className="text-red-300 text-sm font-medium">Tap to stop recording</span>
                       </button>
                     ) : (
                       <button
                         onClick={startMessageRecording}
                         disabled={!isAudioEnabled || isSending || isTranscribing}
-                        className="flex items-center justify-center gap-2 px-6 py-3 bg-dark-800/60 hover:bg-dark-700/60 backdrop-blur-sm rounded-full border border-dark-600/30 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex items-center justify-center gap-3 px-8 py-3.5 bg-white/5 hover:bg-white/10 backdrop-blur-md rounded-full border border-white/10 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-lg"
                       >
-                        <div className={`w-3 h-3 rounded-full ${isAudioEnabled ? 'bg-primary-500' : 'bg-dark-500'}`} />
-                        <span className="text-dark-300 text-sm font-medium">
-                          {isSending ? 'Processing...' : isTranscribing ? 'Transcribing...' : 'Say something…'}
+                        <div className={`w-2.5 h-2.5 rounded-full ${isAudioEnabled ? 'bg-blue-400' : 'bg-slate-500'}`} />
+                        <span className="text-slate-300 text-sm font-medium">
+                          {isSending ? 'Processing...' : isTranscribing ? 'Transcribing...' : 'Tap to speak'}
                         </span>
                       </button>
                     )}
                   </div>
                 </div>
               ) : (
-                /* Audio Mode - 3D Voice Blob Animation */
-                <div className="h-full relative">
-                  <VoiceBlob 
-                    isSpeaking={isAISpeaking}
-                    isListening={!isAISpeaking && !isRecordingMessage}
-                    isRecording={isRecordingMessage}
-                  />
+                /* Audio Mode - Voice Blob Animation */
+                <div className="h-full relative flex flex-col">
+                  <div className="flex-1">
+                    <VoiceBlob 
+                      isSpeaking={isAISpeaking}
+                      isListening={!isAISpeaking && !isRecordingMessage}
+                      isRecording={isRecordingMessage}
+                    />
+                  </div>
                   
                   {/* Bottom UI Overlay */}
-                  <div className="absolute bottom-8 left-0 right-0 flex flex-col items-center gap-4 z-10">
-                    {/* Recording Button */}
+                  <div className="absolute bottom-6 left-0 right-0 flex flex-col items-center gap-3 z-10 px-4">
                     {isRecordingMessage ? (
                       <button
                         onClick={stopMessageRecording}
-                        className="flex items-center justify-center gap-2 px-6 py-3 bg-red-500/20 hover:bg-red-500/30 backdrop-blur-sm rounded-full border border-red-500/30 transition-all cursor-pointer"
+                        className="flex items-center justify-center gap-3 px-8 py-3.5 bg-red-500/20 hover:bg-red-500/30 backdrop-blur-md rounded-full border border-red-500/40 transition-all shadow-lg shadow-red-500/10"
                       >
                         <div className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />
-                        <span className="text-red-400 text-sm font-medium">Recording... Tap to stop</span>
+                        <span className="text-red-300 text-sm font-medium">Tap to stop recording</span>
                       </button>
                     ) : (
                       <button
                         onClick={startMessageRecording}
                         disabled={!isAudioEnabled || isSending || isTranscribing}
-                        className="flex items-center justify-center gap-2 px-6 py-3 bg-dark-800/60 hover:bg-dark-700/60 backdrop-blur-sm rounded-full border border-dark-600/30 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex items-center justify-center gap-3 px-8 py-3.5 bg-white/5 hover:bg-white/10 backdrop-blur-md rounded-full border border-white/10 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-lg"
                       >
-                        <div className={`w-3 h-3 rounded-full ${isAudioEnabled ? 'bg-primary-500' : 'bg-dark-500'}`} />
-                        <span className="text-dark-300 text-sm font-medium">
-                          {isSending ? 'Processing...' : isTranscribing ? 'Transcribing...' : 'Say something…'}
+                        <div className={`w-2.5 h-2.5 rounded-full ${isAudioEnabled ? 'bg-blue-400' : 'bg-slate-500'}`} />
+                        <span className="text-slate-300 text-sm font-medium">
+                          {isSending ? 'Processing...' : isTranscribing ? 'Transcribing...' : 'Tap to speak'}
                         </span>
                       </button>
                     )}
                     
-                    {/* Status indicator */}
                     {isAISpeaking && (
-                      <span className="text-amber-400/70 text-xs font-medium">AI is speaking...</span>
+                      <span className="text-amber-400/80 text-xs font-medium animate-pulse">AI is speaking...</span>
                     )}
                   </div>
                 </div>
               )}
 
               {/* Timer Overlay */}
-              <div className="absolute top-4 left-4">
+              <div className="absolute top-4 left-4 z-10">
                 <SessionTimer elapsed={elapsed} formatted={timerFormatted} />
               </div>
             </div>
@@ -618,17 +620,23 @@ const InterviewSession = () => {
               videoModeEnabled={videoModeEnabled}
               onToggleAudio={toggleAudio}
               onToggleVideo={toggleVideo}
-              onEndCall={handleEndSession}
-              isEnding={isEnding}
             />
           </div>
         )}
 
         {/* Chat Section */}
-        <div className={`flex-1 flex flex-col ${isLiveMode ? 'lg:w-1/2 xl:w-2/5' : ''}`}>
+        <div className={`flex-1 flex flex-col min-h-0 ${isLiveMode ? 'lg:w-1/2 xl:w-2/5' : ''}`}>
           {!isLiveMode && (
-            <div className="p-4 border-b border-dark-800">
+            <div className="px-4 py-3 border-b border-slate-800/50 bg-slate-900/50 flex items-center justify-between">
               <SessionTimer elapsed={elapsed} formatted={timerFormatted} />
+              <button
+                onClick={handleEndSession}
+                disabled={isEnding}
+                className="px-3 py-1.5 text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-50"
+              >
+                {isEnding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PhoneOff className="w-3.5 h-3.5" />}
+                <span>End</span>
+              </button>
             </div>
           )}
 
@@ -646,26 +654,6 @@ const InterviewSession = () => {
             onAudioPlay={handleAIAudioPlay}
             onAudioEnd={handleAIAudioEnd}
           />
-
-          {/* End Session Button for Text-Only Mode */}
-          {!isLiveMode && (
-            <div className="p-4 border-t border-dark-800">
-              <button
-                onClick={handleEndSession}
-                disabled={isEnding}
-                className="btn-danger w-full flex items-center justify-center gap-2"
-              >
-                {isEnding ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : (
-                  <>
-                    <PhoneOff className="w-5 h-5" />
-                    End Interview
-                  </>
-                )}
-              </button>
-            </div>
-          )}
         </div>
       </main>
 

@@ -1,25 +1,22 @@
-import { Mic, MicOff, Video, VideoOff, PhoneOff, Loader2, Camera } from 'lucide-react';
+import { Mic, MicOff, Video, Camera } from 'lucide-react';
 
 const VideoControls = ({
   isAudioEnabled,
-  isVideoEnabled,
   isLiveMode,
   videoModeEnabled,
   onToggleAudio,
   onToggleVideo,
-  onEndCall,
-  isEnding,
 }) => {
   return (
-    <div className="p-4 bg-dark-900 border-t border-dark-800">
-      <div className="flex items-center justify-center gap-4">
+    <div className="px-4 py-3 bg-slate-900/80 backdrop-blur-sm border-t border-slate-800/50">
+      <div className="flex items-center justify-center gap-3">
         {/* Mute Button */}
         <button
           onClick={onToggleAudio}
-          className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
+          className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200 ${
             isAudioEnabled
-              ? 'bg-dark-700 hover:bg-dark-600 text-white'
-              : 'bg-red-600 hover:bg-red-500 text-white'
+              ? 'bg-slate-800 hover:bg-slate-700 text-white'
+              : 'bg-red-500/90 hover:bg-red-500 text-white shadow-lg shadow-red-500/20'
           }`}
           title={isAudioEnabled ? 'Mute' : 'Unmute'}
         >
@@ -30,14 +27,14 @@ const VideoControls = ({
           )}
         </button>
 
-        {/* Video Enable/Disable Button - Only in Live Mode */}
+        {/* Video Toggle Button */}
         {isLiveMode && (
           <button
             onClick={onToggleVideo}
-            className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
+            className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200 ${
               videoModeEnabled
-                ? 'bg-primary-600 hover:bg-primary-500 text-white'
-                : 'bg-dark-700 hover:bg-dark-600 text-white'
+                ? 'bg-blue-500/90 hover:bg-blue-500 text-white shadow-lg shadow-blue-500/20'
+                : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
             }`}
             title={videoModeEnabled ? 'Disable video' : 'Enable video'}
           >
@@ -48,7 +45,6 @@ const VideoControls = ({
             )}
           </button>
         )}
-
       </div>
     </div>
   );

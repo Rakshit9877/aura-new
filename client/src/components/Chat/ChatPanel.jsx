@@ -57,16 +57,19 @@ const ChatPanel = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-white overflow-hidden">
+    <div className="flex-1 flex flex-col bg-slate-950 overflow-hidden">
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin">
+      <div className="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-thin">
         {messages.length === 0 ? (
           <div className="h-full flex items-center justify-center">
-            <div className="text-center text-gray-400">
-              <p>Start the conversation with your AI assistant</p>
-              {isAudioMode && (
-                <p className="text-sm mt-2">Click the microphone to speak</p>
-              )}
+            <div className="text-center">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-500/20 to-violet-500/20 flex items-center justify-center border border-slate-800">
+                <Send className="w-7 h-7 text-blue-400" />
+              </div>
+              <p className="text-slate-400 font-medium">Start the conversation</p>
+              <p className="text-slate-500 text-sm mt-1">
+                {isAudioMode ? 'Use the mic button to speak' : 'Type a message below'}
+              </p>
             </div>
           </div>
         ) : (
@@ -83,9 +86,9 @@ const ChatPanel = ({
               />
             ))}
             {isTranscribing && (
-              <div className="flex items-center gap-2 text-gray-500 text-sm">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Transcribing your speech...</span>
+              <div className="flex items-center gap-2 text-slate-400 text-sm px-4 py-2 bg-slate-900/50 rounded-lg w-fit">
+                <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                <span>Transcribing...</span>
               </div>
             )}
             {isSending && <TypingIndicator />}
@@ -95,38 +98,18 @@ const ChatPanel = ({
       </div>
 
       {/* Input Area */}
-      <form onSubmit={handleSubmit} className="p-4 border-t border-gray-200 bg-gray-50">
-        <div className="flex items-end gap-3">
-          {/* Audio Record Button - hidden in live mode since it has its own controls in the left panel */}
-          {isAudioMode && !isRecording && !onStartRecording && (
-            <button
-              type="button"
-              onClick={handleRecordToggle}
-              disabled={disabled || isSending || isTranscribing}
-              className={`h-12 w-12 flex items-center justify-center rounded-xl transition-all ${
-                isRecording 
-                  ? 'bg-red-500 hover:bg-red-400 animate-pulse' 
-                  : 'bg-gray-200 hover:bg-gray-300'
-              } disabled:opacity-50`}
-            >
-              {isRecording ? (
-                <MicOff className="w-5 h-5 text-white" />
-              ) : (
-                <Mic className="w-5 h-5 text-gray-600" />
-              )}
-            </button>
-          )}
-
+      <form onSubmit={handleSubmit} className="p-3 border-t border-slate-800/50 bg-slate-900/50">
+        <div className="flex items-end gap-2">
           <div className="flex-1 relative">
             <textarea
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={isAudioMode ? "Or type your response..." : "Type your response..."}
+              placeholder={isAudioMode ? "Or type here..." : "Type your message..."}
               disabled={disabled || isSending || isRecording}
               rows={1}
-              className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 resize-none min-h-[48px] max-h-32"
+              className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/20 resize-none min-h-[48px] max-h-32 transition-colors"
               style={{
                 height: 'auto',
                 minHeight: '48px',
@@ -136,7 +119,7 @@ const ChatPanel = ({
           <button
             type="submit"
             disabled={!input.trim() || isSending || disabled || isRecording}
-            className="h-12 w-12 flex items-center justify-center rounded-xl bg-primary-600 hover:bg-primary-700 text-white transition-colors disabled:opacity-50"
+            className="h-12 w-12 flex items-center justify-center rounded-xl bg-blue-500 hover:bg-blue-400 text-white transition-all disabled:opacity-30 disabled:bg-slate-700 shadow-lg shadow-blue-500/20 disabled:shadow-none"
           >
             {isSending ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -145,12 +128,10 @@ const ChatPanel = ({
             )}
           </button>
         </div>
-        <p className="text-xs text-gray-400 mt-2">
+        <p className="text-xs text-slate-500 mt-2 text-center">
           {isAudioMode 
-            ? isRecording 
-              ? 'Recording... Click mic to stop and send'
-              : 'Press mic to speak, or type and press Enter'
-            : 'Press Enter to send, Shift+Enter for new line'
+            ? 'Use mic on left to speak, or type here'
+            : 'Enter to send · Shift+Enter for new line'
           }
         </p>
       </form>

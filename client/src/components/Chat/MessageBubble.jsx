@@ -113,38 +113,38 @@ const AudioPlayer = ({ audioUrl, token, autoPlay = false, onAudioPlay, onAudioEn
   }
 
   return (
-    <div className="flex items-center gap-2 mt-2 pt-2 border-t border-gray-200">
+    <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-700/50">
       <audio ref={audioRef} src={fullAudioUrl} preload="metadata" />
       
       <button
         onClick={togglePlay}
         disabled={isLoading}
-        className="w-8 h-8 rounded-full bg-primary-600 hover:bg-primary-500 flex items-center justify-center transition-colors disabled:opacity-50"
+        className="w-7 h-7 rounded-full bg-blue-500 hover:bg-blue-400 flex items-center justify-center transition-colors disabled:opacity-50"
       >
         {isLoading ? (
-          <Loader2 className="w-4 h-4 text-white animate-spin" />
+          <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
         ) : isPlaying ? (
-          <Pause className="w-4 h-4 text-white" />
+          <Pause className="w-3.5 h-3.5 text-white" />
         ) : (
-          <Play className="w-4 h-4 text-white ml-0.5" />
+          <Play className="w-3.5 h-3.5 text-white ml-0.5" />
         )}
       </button>
 
-      <div className="flex-1 h-1 bg-gray-200 rounded-full overflow-hidden">
+      <div className="flex-1 h-1 bg-slate-700 rounded-full overflow-hidden">
         <div 
-          className="h-full bg-primary-500 transition-all duration-100"
+          className="h-full bg-blue-400 transition-all duration-100"
           style={{ width: `${progress}%` }}
         />
       </div>
 
       <button
         onClick={toggleMute}
-        className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+        className="p-1 text-slate-500 hover:text-slate-300 transition-colors"
       >
         {isMuted ? (
-          <VolumeX className="w-4 h-4" />
+          <VolumeX className="w-3.5 h-3.5" />
         ) : (
-          <Volume2 className="w-4 h-4" />
+          <Volume2 className="w-3.5 h-3.5" />
         )}
       </button>
     </div>
@@ -156,28 +156,28 @@ const MessageBubble = ({ role, content, audioUrl, autoPlayAudio = false, onAudio
   const { accessToken } = useAuth();
 
   return (
-    <div className={`flex items-start gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
+    <div className={`flex items-start gap-2.5 ${isUser ? 'flex-row-reverse' : ''}`}>
       <div
-        className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+        className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
           isUser
-            ? 'bg-gradient-to-br from-primary-500 to-secondary-500'
-            : 'bg-gradient-to-br from-primary-600 to-secondary-600'
+            ? 'bg-gradient-to-br from-blue-500 to-violet-500'
+            : 'bg-slate-800 border border-slate-700'
         }`}
       >
         {isUser ? (
           <User className="w-4 h-4 text-white" />
         ) : (
-          <Bot className="w-4 h-4 text-white" />
+          <Bot className="w-4 h-4 text-slate-400" />
         )}
       </div>
       <div
-        className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+        className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${
           isUser
-            ? 'bg-primary-600 text-white rounded-br-md'
-            : 'bg-gray-100 text-gray-800 rounded-bl-md border border-gray-200'
+            ? 'bg-blue-500 text-white rounded-tr-sm'
+            : 'bg-slate-800/80 text-slate-200 rounded-tl-sm border border-slate-700/50'
         }`}
       >
-        <p className="text-sm whitespace-pre-wrap">{content}</p>
+        <p className="text-sm leading-relaxed whitespace-pre-wrap">{content}</p>
         {audioUrl && !isUser && (
           <AudioPlayer 
             audioUrl={audioUrl} 
