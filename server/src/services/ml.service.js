@@ -509,51 +509,133 @@ const checkMLServiceHealth = async () => {
   }
 };
 
+/**
+ * Enhanced placeholder analysis with better heuristics
+ */
+
 const generatePlaceholderAnalysis = (transcript) => {
   const userMessages = transcript.filter((m) => m.role === 'user');
   const messageCount = userMessages.length;
 
-  // Simple heuristics for placeholder scores
-  const avgLength =
-    userMessages.length > 0
-      ? userMessages.reduce((sum, m) => sum + m.content.length, 0) / userMessages.length
-      : 0;
+  console.log(`\n${COLORS.yellow}${'═'.repeat(70)}${COLORS.reset}`);
+  console.log(`${COLORS.yellow}  FALLBACK MODE: ML Services Unavailable${COLORS.reset}`);
+  console.log(`${COLORS.yellow}  Using enhanced heuristic analysis...${COLORS.reset}`);
+  console.log(`${COLORS.yellow}${'═'.repeat(70)}${COLORS.reset}\n`);
 
-  const baseScore = 65;
-  const lengthBonus = Math.min(15, avgLength / 20);
-  const countBonus = Math.min(10, messageCount * 2);
+  // Enhanced heuristics for better placeholder scores
+  const avgLength = userMessages.length > 0
+    ? userMessages.reduce((sum, m) => sum + m.content.length, 0) / userMessages.length
+    : 0;
 
-  const confidence = Math.round(baseScore + lengthBonus + Math.random() * 10);
-  const clarity = Math.round(baseScore + lengthBonus + Math.random() * 10);
-  const empathy = Math.round(baseScore + countBonus + Math.random() * 10);
-  const communication = Math.round(baseScore + lengthBonus + countBonus / 2 + Math.random() * 10);
+  const totalWords = userMessages.reduce((sum, m) => sum + m.content.split(' ').length, 0);
+  const avgWordsPerResponse = totalWords / Math.max(messageCount, 1);
+
+  // Analyze response quality indicators
+  const hasSpecificExamples = userMessages.some(m => 
+    m.content.includes('example') || m.content.includes('instance') || m.content.includes('time when')
+  );
+  
+  const hasNumbers = userMessages.some(m => /\d+/.test(m.content));
+  
+  const hasActionWords = userMessages.some(m => 
+    /\b(led|managed|created|developed|implemented|achieved|improved)\b/i.test(m.content)
+  );
+
+  // Calculate scores with better logic
+  let confidence = 60 + Math.min(20, avgWordsPerResponse / 2);
+  let clarity = 65 + Math.min(15, avgLength / 30);
+  let empathy = 70 + Math.min(15, messageCount * 2);
+  let communication = 65;
+
+  // Bonuses for quality indicators
+  if (hasSpecificExamples) {
+    confidence += 8;
+    clarity += 5;
+  }
+  
+  if (hasNumbers) {
+    confidence += 5;
+    clarity += 8;
+  }
+  
+  if (hasActionWords) {
+    confidence += 10;
+    communication += 8;
+  }
+
+  // Ensure realistic ranges
+  confidence = Math.min(85, Math.max(50, Math.round(confidence + Math.random() * 8 - 4)));
+  clarity = Math.min(85, Math.max(50, Math.round(clarity + Math.random() * 8 - 4)));
+  empathy = Math.min(85, Math.max(55, Math.round(empathy + Math.random() * 8 - 4)));
+  communication = Math.min(85, Math.max(55, Math.round(communication + Math.random() * 8 - 4)));
+  
   const overall = Math.round((confidence + clarity + empathy + communication) / 4);
+
+  console.log(`${COLORS.green}  ╔═══════════════════════════════════════╗${COLORS.reset}`);
+  console.log(`${COLORS.green}  ║        HEURISTIC SCORES               ║${COLORS.reset}`);
+  console.log(`${COLORS.green}  ╠═══════════════════════════════════════╣${COLORS.reset}`);
+  console.log(`${COLORS.green}  ║  Confidence:    ${String(confidence).padStart(3)}                  ║${COLORS.reset}`);
+  console.log(`${COLORS.green}  ║  Clarity:       ${String(clarity).padStart(3)}                  ║${COLORS.reset}`);
+  console.log(`${COLORS.green}  ║  Empathy:       ${String(empathy).padStart(3)}                  ║${COLORS.reset}`);
+  console.log(`${COLORS.green}  ║  Communication: ${String(communication).padStart(3)}                  ║${COLORS.reset}`);
+  console.log(`${COLORS.green}  ║  Overall:       ${String(overall).padStart(3)}                  ║${COLORS.reset}`);
+  console.log(`${COLORS.green}  ╚═══════════════════════════════════════╝${COLORS.reset}`);
+
+  console.log(`\n${COLORS.cyan}  Analysis factors:${COLORS.reset}`);
+  console.log(`    Messages: ${messageCount}, Avg length: ${avgLength.toFixed(0)} chars`);
+  console.log(`    Avg words per response: ${avgWordsPerResponse.toFixed(1)}`);
+  console.log(`    Has examples: ${hasSpecificExamples ? '✓' : '✗'}`);
+  console.log(`    Has numbers: ${hasNumbers ? '✓' : '✗'}`);
+  console.log(`    Has action words: ${hasActionWords ? '✓' : '✗'}`);
+
+  // Generate contextual feedback
+  const strengths = ['Engaged actively throughout the interview'];
+  const improvements = [];
+  const tips = [];
+
+  if (avgWordsPerResponse > 15) {
+    strengths.push('Provided detailed responses to questions');
+  } else {
+    improvements.push('Consider providing more detailed responses with specific examples');
+  }
+
+  if (hasSpecificExamples) {
+    strengths.push('Used concrete examples to illustrate points');
+  } else {
+    improvements.push('Include specific examples using the STAR method (Situation, Task, Action, Result)');
+    tips.push('Prepare 3-4 detailed examples from your experience before interviews');
+  }
+
+  if (hasActionWords) {
+    strengths.push('Demonstrated leadership and initiative in responses');
+  } else {
+    improvements.push('Use more action-oriented language to highlight your contributions');
+    tips.push('Start responses with strong action verbs like "led", "created", "improved"');
+  }
+
+  // Add default tips
+  if (tips.length < 2) {
+    tips.push('Practice answering common behavioral questions');
+    tips.push('Research the company thoroughly before interviews');
+  }
+
+  console.log(`\n${COLORS.cyan}${'═'.repeat(70)}${COLORS.reset}`);
+  console.log(`${COLORS.bright}${COLORS.yellow}  ✓ HEURISTIC ANALYSIS COMPLETE${COLORS.reset}`);
+  console.log(`${COLORS.cyan}${'═'.repeat(70)}${COLORS.reset}\n`);
 
   return {
     scores: {
-      confidence: Math.min(95, confidence),
-      clarity: Math.min(95, clarity),
-      empathy: Math.min(95, empathy),
-      communication: Math.min(95, communication),
-      overall: Math.min(95, overall),
+      confidence,
+      clarity,
+      empathy,
+      communication,
+      overall,
     },
     feedback: {
-      strengths: [
-        'Engaged actively throughout the interview',
-        'Provided relevant responses to questions',
-        'Maintained professional communication',
-      ],
-      improvements: [
-        'Consider providing more specific examples',
-        'Structure responses using the STAR method',
-        'Expand on technical details when relevant',
-      ],
-      tips: [
-        'Practice answering common behavioral questions',
-        'Research the company thoroughly before interviews',
-        'Prepare 3-5 questions to ask the interviewer',
-      ],
-      detailedAnalysis: null,
+      strengths,
+      improvements,
+      tips,
+      detailedAnalysis: `Heuristic analysis based on ${messageCount} responses (${totalWords} total words). ML services will provide more detailed insights when available.`,
     },
     features: null,
   };
